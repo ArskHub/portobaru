@@ -1,73 +1,47 @@
-import type { Metadata } from "next";
-import { DM_Sans } from "next/font/google";
+import type { Metadata, Viewport } from "next";
 import localFont from "next/font/local";
 import GoogleAnalytics from "@/app/GoogleAnalytics";
-import { links, profile, socials } from "@/data/data";
-import Script from "next/script";
-
+import { links, profile, socials, business } from "@/data/data";
+import { LangProvider } from "@/lib/i18n";
+import { Cursor } from "@/components/site/cursor";
 import "./globals.css";
-import StoreProvider from "@/redux/storeProvider";
-import { gsap } from "gsap";
-import { CustomEase } from "gsap/CustomEase";
-gsap.registerPlugin(CustomEase);
 
-const dM_Sans = DM_Sans({ subsets: ["latin-ext"] });
 const satoshi = localFont({
   src: "../font/satoshi/Satoshi-Variable.woff2",
-  style: "normal",
+  variable: "--font-satoshi",
+  weight: "300 900",
+  display: "swap",
 });
 
-const helvetica = localFont({
-  src: "../font/helvetica/HelveticaNowDisplay-Medium.woff2",
-  style: "normal",
-});
-
-const siteUrl = process.env.NEXT_PUBLIC_SITE_URL ?? "https://ardiskaa.vercel.app";
+const siteUrl = process.env.NEXT_PUBLIC_SITE_URL ?? "https://ardee.dev";
+const description =
+  "Putu Ardi Sudarmika, Frontend Developer asal Bali. React, Next.js, Vue, dan Tailwind, dengan bekal backend Django, Laravel, dan data/ML.";
 
 export const metadata: Metadata = {
   metadataBase: new URL(siteUrl),
   title: {
-    default: "Ardee.dev — Putu Ardi Sudarmika | Software Engineer",
-    template: "%s | Ardee.dev",
+    default: "Putu Ardi Sudarmika · Frontend Developer",
+    template: "%s · Ardee",
   },
-  description:
-    "Software engineer dan full stack web developer asal Bali. Django, Laravel, React.js, dan Vue.js — dari logika backend sampai antarmuka pengguna.",
-  keywords: [
-    "Putu Ardi Sudarmika",
-    "Software Engineer Bali",
-    "Full Stack Web Developer Indonesia",
-    "React Developer Indonesia",
-    "Next.js",
-    "Web Developer Portfolio",
-  ],
-  authors: [{ name: "Putu Ardi Sudarmika", url: "https://github.com/ArskHub" }],
-  creator: "Putu Ardi Sudarmika",
+  description,
+  keywords: ["Putu Ardi Sudarmika", "Frontend Developer Bali", "React Developer Indonesia", "Next.js", "ardel.dev"],
+  authors: [{ name: profile.name, url: links.github }],
+  creator: profile.name,
   openGraph: {
     type: "website",
     locale: "id_ID",
+    alternateLocale: "en_US",
     url: siteUrl,
-    siteName: "Ardee.dev",
-    title: "Putu Ardi Sudarmika — Software Engineer",
-    description:
-      "Software engineer dan full stack web developer asal Bali. Django, Laravel, React.js, dan Vue.js — dari logika backend sampai antarmuka pengguna.",
-    images: [
-      {
-        url: "/img/og-image.svg",
-        width: 1200,
-        height: 630,
-        alt: "Ardee.dev — Putu Ardi Sudarmika, Frontend Developer",
-      },
-    ],
+    siteName: "Ardee",
+    title: "Putu Ardi Sudarmika · Frontend Developer",
+    description,
   },
-  twitter: {
-    card: "summary_large_image",
-    title: "Putu Ardi Sudarmika — Software Engineer",
-    description:
-      "Full stack web developer asal Bali. Django, Laravel, React.js, Vue.js.",
-    creator: "@ardisdrmkaaa",
-    images: ["/img/og-image.svg"],
-  },
+  twitter: { card: "summary_large_image", creator: "@ardisdrmkaaa" },
   robots: { index: true, follow: true },
+};
+
+export const viewport: Viewport = {
+  themeColor: "#ffffff",
 };
 
 const personSchema = {
@@ -77,68 +51,28 @@ const personSchema = {
   alternateName: profile.shortName,
   jobTitle: profile.role,
   url: siteUrl,
-  image: `${siteUrl}/img/og-image.svg`,
   email: links.email,
-  address: {
-    "@type": "PostalAddress",
-    addressLocality: "Bali",
-    addressCountry: "ID",
-  },
-  alumniOf: {
-    "@type": "CollegeOrUniversity",
-    name: profile.university,
-  },
-  knowsAbout: [
-    "Full Stack Web Development",
-    "React.js",
-    "Vue.js",
-    "Django",
-    "Laravel",
-    "Python",
-    "Machine Learning",
-  ],
-  sameAs: socials
-    .filter((s) => s.href.startsWith("http"))
-    .map((s) => s.href),
+  address: { "@type": "PostalAddress", addressLocality: "Bali", addressCountry: "ID" },
+  alumniOf: { "@type": "CollegeOrUniversity", name: profile.university },
+  sameAs: [...socials.map((s) => s.href), business.url],
 };
 
-export default function RootLayout({
-  children,
-}: {
-  children: React.ReactNode;
-}) {
+// Tema dipasang sebelum halaman tampil supaya tidak berkedip.
+// ?theme=light|dark memaksa tema, ?motion=off mematikan animasi masuk (berguna untuk berbagi atau screenshot).
+const themeScript = `document.documentElement.classList.add("js");try{var q=new URLSearchParams(location.search);if(q.get("motion")==="off")document.documentElement.dataset.motion="off";var t=q.get("theme")||localStorage.getItem("theme");if(t==="dark")document.documentElement.classList.add("dark")}catch(e){}`;
+
+export default function RootLayout({ children }: { children: React.ReactNode }) {
   return (
-    <html lang="id">
+    <html lang="id" className={satoshi.variable} suppressHydrationWarning>
       <head>
-        <link rel="preconnect" href="https://fonts.googleapis.com"></link>
-        <link
-          rel="preconnect"
-          href="https://fonts.gstatic.com"
-          crossOrigin=""
-        ></link>
-        <link
-          href="https://fonts.googleapis.com/css2?family=DM+Sans:ital,opsz,wght@0,9..40,100..1000;1,9..40,100..1000&display=swap"
-          rel="stylesheet"
-        ></link>
-        <meta
-          name="viewport"
-          content="width=device-width, initial-scale=1.0"
-        ></meta>
+        <script dangerouslySetInnerHTML={{ __html: themeScript }} />
         <GoogleAnalytics />
       </head>
-
-      <body className={helvetica.className}>
-        <script
-          type="application/ld+json"
-          dangerouslySetInnerHTML={{ __html: JSON.stringify(personSchema) }}
-        />
-        <StoreProvider>{children}</StoreProvider>
+      <body className="font-sans">
+        <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(personSchema) }} />
+        <LangProvider>{children}</LangProvider>
+        <Cursor />
       </body>
-      {/* CATATAN: ScrambleTextPlugin adalah plugin berbayar GSAP (Club GreenSock)
-          yang di sini dimuat dari CDN milik pihak ketiga. Sebaiknya diganti
-          dengan lisensi resmi, atau hapus baris ini — efek scramble akan
-          dinonaktifkan otomatis tanpa merusak situs. */}
-      <Script src="https://cdn.jsdelivr.net/gh/vipulkumar-dev/gsap@2024/ScrambleTextPlugin.min.js" />
     </html>
   );
 }
